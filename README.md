@@ -2,7 +2,7 @@
 
 A Laravel REST API, with a Vue 3 dashboard, for batch-based inventory with **FIFO costing** and **automatic double-entry bookkeeping**. Every receipt, issue, transfer and stock adjustment is recorded as a stock movement; stock is held in cost batches, outgoing stock consumes the oldest batches first, and every movement that changes the value of inventory posts a balanced journal entry to the general ledger **in the same database transaction**. Inventory valuation (from the batches) and the trial balance (from the ledger) therefore always agree.
 
-Built by **Faisal Al-Atasi**, a backend developer who builds business systems that are accurate, fast and easy to use, as a focused example of the inventory and accounting core that such systems depend on.
+Built by **Faisal Al-Atasi**, a software engineer who builds ERP and business systems that are accurate, fast and easy to use, as a focused example of the inventory and accounting core that such systems depend on.
 
 **Stack:** PHP 8.4, Laravel 13, Laravel Sanctum (token auth), role-based permissions, Vue 3 + Vue Router + Tailwind CSS (Vite), PHPUnit 12, SQLite or MySQL 8, Docker, GitHub Actions.
 
