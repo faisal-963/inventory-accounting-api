@@ -1,0 +1,136 @@
+/* IBM Plex: one family for Latin, Arabic and the mono labels. SIL Open Font License, see resources/fonts/LICENSE.txt. */
+@font-face { font-family: Plex; src: url(../fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-05FF, U+2000-22FF; }
+@font-face { font-family: Plex; src: url(../fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0000-05FF, U+2000-22FF; }
+@font-face { font-family: Plex; src: url(../fonts/ibm-plex-sans-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0000-05FF, U+2000-22FF; }
+@font-face { font-family: Plex; src: url(../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: Plex; src: url(../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: Plex; src: url(../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: PlexMono; src: url(../fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+
+/*
+ * The "one bar" identity. Every project is a piece cut from the same bar:
+ *  - related things sit next to each other with a saw cut (--kerf) between them;
+ *  - a diagonal hatch always means "what is left": empty, unfilled, remaining;
+ *  - --act is the only action colour in every project, --p identifies this project and is never a button;
+ *  - red (--danger) is reserved for deleting, overdue and errors.
+ */
+:root {
+    color-scheme: light;
+    --paper: #edf2ef;
+    --panel: #ffffff;
+    --ink: #10251f;
+    --soft: #52675f;
+    --line: #c9d6d0;
+    --act: #0b6350;
+    --on-act: #ffffff;
+    --danger: #b42626;
+    --on-danger: #ffffff;
+    --warn: #8a5a00;
+    --a: #0b6350; --on-a: #ffffff;
+    --b: #7b2d55; --on-b: #ffffff;
+    --c: #f0a51c; --on-c: #10251f;
+    --d: #2f6d9e; --on-d: #ffffff;
+    --kerf: 4px;
+    --ease: cubic-bezier(.2, .9, .2, 1);
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #0c1a16;
+    --panel: #142721;
+    --ink: #e7f0ec;
+    --soft: #9db5ac;
+    --line: #2b463d;
+    --act: #4fc3a1;
+    --on-act: #08201a;
+    --danger: #ff8a80;
+    --on-danger: #2b0906;
+    --warn: #f3bd55;
+    --a: #18796a;
+    --b: #a5457a;
+    --d: #33739f;
+}
+
+/* Tailwind utilities for the tokens: bg-paper, bg-panel, text-ink, text-soft, border-line, bg-act, bg-piece … */
+@theme inline {
+    --font-sans: Plex, system-ui, sans-serif;
+    --font-mono: PlexMono, ui-monospace, monospace;
+    --color-paper: var(--paper);
+    --color-panel: var(--panel);
+    --color-ink: var(--ink);
+    --color-soft: var(--soft);
+    --color-line: var(--line);
+    --color-act: var(--act);
+    --color-on-act: var(--on-act);
+    --color-piece: var(--p);
+    --color-on-piece: var(--on-p);
+    --color-danger: var(--danger);
+    --color-on-danger: var(--on-danger);
+    --color-warn: var(--warn);
+    --radius-md: 4px;
+    --radius-lg: 4px;
+    --radius-xl: 6px;
+}
+
+@layer base {
+    body { background: var(--paper); color: var(--ink); line-height: 1.6; }
+    [dir="rtl"] body { line-height: 1.75; } /* Arabic needs more room above and below the line */
+    :focus-visible { outline: 3px solid var(--act); outline-offset: 2px; }
+    button, [role="button"], select { cursor: pointer; }
+    :disabled { cursor: not-allowed; }
+}
+
+@layer components {
+    .btn, .btn-secondary, .btn-danger {
+        display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+        padding: .5rem 1.1rem; border-radius: 4px; font-size: .9375rem; font-weight: 600; line-height: 1.5;
+        transition: transform .12s, filter .15s, background .15s;
+    }
+    .btn { background: var(--act); color: var(--on-act); }
+    .btn-secondary { background: var(--panel); color: var(--act); box-shadow: inset 0 0 0 1.5px var(--act); }
+    .btn-danger { background: var(--danger); color: var(--on-danger); }
+    .btn:hover, .btn-danger:hover { filter: brightness(1.1); }
+    .btn-secondary:hover { background: color-mix(in srgb, var(--act) 10%, var(--panel)); }
+    :is(.btn, .btn-secondary, .btn-danger):active { transform: translateY(2px); }
+    :is(.btn, .btn-secondary, .btn-danger):disabled { opacity: .5; transform: none; filter: none; }
+
+    .input {
+        width: 100%; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 4px;
+        background: var(--panel); color: var(--ink); font-size: .9375rem; transition: border-color .15s;
+    }
+    .input:hover { border-color: var(--soft); }
+    .input:focus { outline: 0; border-color: var(--act); box-shadow: 0 0 0 3px color-mix(in srgb, var(--act) 25%, transparent); }
+    .input:disabled { opacity: .6; background: var(--paper); }
+    .input::placeholder { color: var(--soft); opacity: .8; }
+
+    .data-table { width: 100%; font-size: .9375rem; }
+    .data-table th { padding: .55rem .65rem; text-align: start; font-size: .875rem; font-weight: 600; color: var(--soft); border-block-end: 2px solid var(--line); white-space: nowrap; }
+    .data-table td { padding: .65rem; border-block-end: 1px solid var(--line); white-space: nowrap; }
+    .data-table tbody tr { transition: background .12s; }
+    .data-table tbody tr:hover { background: color-mix(in srgb, var(--p) 7%, transparent); }
+    /* Right in both directions, not "end": figures in a column only line up digit under digit from the right. */
+    .num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .row-action, .row-action-danger { padding: .2rem .55rem; border-radius: 4px; font-size: .875rem; font-weight: 600; transition: background .12s; }
+    .row-action { color: var(--act); }
+    .row-action:hover { background: color-mix(in srgb, var(--act) 14%, transparent); }
+    .row-action-danger { color: var(--danger); }
+    .row-action-danger:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+
+    /* What is left. Set --h to tint it; put text on a .hatch-label so it stays readable. */
+    .hatch { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--h, var(--soft)) 26%, transparent) 0 6px, transparent 6px 12px); }
+    .hatch-label { background: var(--panel); color: var(--ink); padding: .2rem .7rem; }
+
+    /* Children become pieces of one bar */
+    .pieces { display: flex; gap: var(--kerf); }
+    .pieces > * { min-width: 0; }
+
+    /* Motion with a reason: a piece lands where it was saved or moved, a bar is cut to its value */
+    .land { animation: land .4s var(--ease); }
+    .cut { animation: cut .6s var(--ease) backwards; transform-origin: left; }
+    [dir="rtl"] .cut { transform-origin: right; }
+}
+@keyframes land { from { transform: translateY(-14px); } 60% { transform: translateY(3px); } }
+@keyframes cut { from { transform: scaleX(.8); } } /* never far from the true value, even if the browser pauses it */
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

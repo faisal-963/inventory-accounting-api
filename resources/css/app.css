@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+@import './kit.css';
+
+@source '../js/**/*.vue';
+
+/* This project's piece of the bar is emerald, the colour that is also --act (buttons and links).
+   So filled emerald blocks are figures and charts here; anything to press is a .btn or a link. */
+:root {
+    --p: var(--a);
+    --on-p: var(--on-a);
+}
+
+@layer components {
+    /* Figures read left to right in Arabic too; without this "-2" would show as "2-". */
+    .num {
+        direction: ltr;
+    }
+    /* Codes, emails and phone numbers are typed left to right, but start where the other fields do. */
+    .input-code {
+        direction: ltr;
+    }
+    [dir='rtl'] .input-code {
+        text-align: right;
+    }
+    /* A link inside a table or a sentence. */
+    .link {
+        color: var(--act);
+        font-weight: 600;
+    }
+    .link:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}

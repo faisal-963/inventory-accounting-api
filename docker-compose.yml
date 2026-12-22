@@ -1,0 +1,59 @@
+# Local development stack: the API on http://localhost:8000 and MySQL 8 on localhost:3307.
+#   docker compose up --build
+# On first start the app creates .env (if missing), generates APP_KEY, runs the migrations
+# and seeds the demo data (only when the users table is empty, so restarts are safe).
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Real environment variables take precedence over .env, so these win over DB_CONNECTION=sqlite there.
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: inventory
+      DB_USERNAME: inventory
+      DB_PASSWORD: secret
+    volumes:
+      - .:/var/www/html
+      # Keep the vendor directory installed in the image instead of the host's.
+      - /var/www/html/vendor
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        [ -f .env ] || cp .env.example .env
+        grep -q '^APP_KEY=base64:' .env || php artisan key:generate --force
+        php artisan migrate --force
+        if [ "$$(php artisan tinker --execute='echo \App\Models\User::count();')" = "0" ]; then
+          php artisan db:seed --force
+        fi
+        exec php artisan serve --host=0.0.0.0 --port=8000
+
+  mysql:
+    image: mysql:8.4
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_DATABASE: inventory
+      MYSQL_USER: inventory
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # TCP ping fails while the image's init scripts run (networking is off then), so "healthy" means ready.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  mysql-data:
