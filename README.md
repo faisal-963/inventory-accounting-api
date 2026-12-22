@@ -1,10 +1,10 @@
 # Inventory & Accounting API
 
-A Laravel REST API, with a Vue 3 dashboard, for batch-based inventory with **FIFO costing** and **automatic double-entry bookkeeping**. Every receipt, issue, transfer and stock adjustment is recorded as a stock movement; stock is held in cost batches, outgoing stock consumes the oldest batches first, and every movement that changes the value of inventory posts a balanced journal entry to the general ledger **in the same database transaction**. Inventory valuation (from the batches) and the trial balance (from the ledger) therefore always agree.
+A Laravel REST API, with a Vue.js dashboard, for batch-based inventory with **FIFO costing** and **automatic double-entry bookkeeping**. Every receipt, issue, transfer and stock adjustment is recorded as a stock movement; stock is held in cost batches, outgoing stock consumes the oldest batches first, and every movement that changes the value of inventory posts a balanced journal entry to the general ledger **in the same database transaction**. Inventory valuation (from the batches) and the trial balance (from the ledger) therefore always agree.
 
 Built by **Faisal Al-Atasi**, a software engineer who builds ERP and business systems that are accurate, fast and easy to use, as a focused example of the inventory and accounting core that such systems depend on.
 
-**Stack:** PHP 8.4, Laravel 13, Laravel Sanctum (token auth), role-based permissions, Vue 3 + Vue Router + Tailwind CSS (Vite), PHPUnit 12, SQLite or MySQL 8, Docker, GitHub Actions.
+**Stack:** PHP 8.4, Laravel, Sanctum (token auth), role-based permissions, Vue.js + Vue Router + Tailwind CSS (Vite), PHPUnit 12, SQLite or MySQL 8, Docker, GitHub Actions.
 
 ![Dashboard](docs/screenshots/dashboard.jpg)
 
@@ -51,7 +51,7 @@ Built by **Faisal Al-Atasi**, a software engineer who builds ERP and business sy
 - **Clear errors.** Insufficient stock returns `422` with the quantity actually available.
 - **Token authentication** with Laravel Sanctum: rate-limited login, expiring tokens, deactivated accounts locked out immediately.
 - **Role-based access control** with hierarchical, wildcard permissions (`stock.*`, `*`), enforced on every route and reflected in the dashboard.
-- **Vue 3 dashboard** that talks to the same API: stock, FIFO batches, movement forms with cost breakdowns, journal, reports and user administration.
+- **Vue.js dashboard** that talks to the same API: stock, FIFO batches, movement forms with cost breakdowns, journal, reports and user administration.
 
 ## Data model
 
@@ -311,7 +311,7 @@ The response lists the batches consumed and the cost-of-goods-sold entry, as in 
 
 ## Dashboard
 
-A Vue 3 single-page app (Composition API, Vue Router, Tailwind CSS, built with Vite) served by Laravel at `/`. It uses the same JSON API with a Sanctum token, so it is also a working example of a client for it.
+A Vue.js single-page app (Composition API, Vue Router, Tailwind CSS, built with Vite) served by Laravel at `/`. It uses the same JSON API with a Sanctum token, so it is also a working example of a client for it.
 
 - **Sign in** with any demo role in one click and see the app change: navigation, pages and movement types are shown only when the user's permissions allow them (`GET /api/me`). The API enforces every permission itself; the dashboard only hides what would be refused.
 - **Arabic and English**, with full right-to-left layout, light and dark themes, and a quick finder (Ctrl+K) for pages, actions, products and suppliers.
@@ -409,8 +409,8 @@ docker compose exec -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: app php arti
 | `database/migrations/2026_12_22_*` | Accounts, journal and inventory tables |
 | `database/seeders/` | Chart of accounts, roles and permissions, demo users and data |
 | `app/Http/Middleware/SetLocale.php`, `lang/` | Language of the answers (English, Arabic) |
-| `resources/js/` | Vue 3 dashboard |
+| `resources/js/` | Vue.js dashboard |
 
 ## License
 
-[MIT](LICENSE). The IBM Plex fonts in `resources/fonts` have their own license, in the same folder.
+Copyright (c) 2026 Faisal Al-Atasi. [All rights reserved](LICENSE): the code is here to read, not to reuse. The IBM Plex fonts in `resources/fonts` have their own license, in the same folder.
