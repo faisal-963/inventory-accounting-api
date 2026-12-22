@@ -410,3 +410,7 @@ docker compose exec -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: app php arti
 | `database/seeders/` | Chart of accounts, roles and permissions, demo users and data |
 | `app/Http/Middleware/SetLocale.php`, `lang/` | Language of the answers (English, Arabic) |
 | `resources/js/` | Vue 3 dashboard |
+
+## License
+
+[MIT](LICENSE). The IBM Plex fonts in `resources/fonts` have their own license, in the same folder.
