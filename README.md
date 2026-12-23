@@ -260,7 +260,7 @@ Each endpoint also requires a permission; see [Authentication, roles and permiss
 
 **Language:** send `Accept-Language: ar` to get validation errors and refusals in Arabic; anything else is answered in English. Codes and stored data are never translated.
 
-All stock movement endpoints also accept an optional `reference` (up to 100 characters) and `occurred_at` (a date or date-time; defaults to now). The journal entry is dated from `occurred_at`.
+All stock movement endpoints also accept an optional `reference` (up to 100 characters) and `occurred_at` (a date or date-time; defaults to now). The journal entry is dated from `occurred_at`. It cannot be in the future, and stock cannot leave a warehouse on a day before it arrived there; both are a `422` on `occurred_at`.
 
 **Errors:** `401` without a valid or with an expired token; `403` when the user's roles do not grant the permission or the account is deactivated; `409` when a change or delete would break existing records; `422` for validation errors and for insufficient stock, for example:
 
@@ -381,6 +381,7 @@ docker compose exec -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: app php arti
 - **A single entry point to the ledger.** `App\Services\Accounting\JournalPoster` is the only code that creates journal entries. It requires at least two lines, each with either a positive debit or a positive credit, and equal totals; otherwise it throws `UnbalancedJournalEntryException`. That exception signals a programming error, so it is deliberately not rendered as a `422`.
 - **Batch allocations as an audit trail.** Instead of storing only a running average, every outgoing movement records the exact batches and unit costs it consumed. The cost of any issue can be traced back to the receipts it came from.
 - **Business codes, not ids, in the API.** Stock movement requests, the batches endpoint and the valuation filter reference products by `sku` and warehouses by `code`, which is what users and integrating systems actually know, so clients never need to look up database ids before posting a movement.
+- **Stock cannot leave before it arrives.** A back-dated issue only sees the batches that were in the warehouse by the end of that day, so inventory is never negative on any day in the ledger. What counts is the date of the movement that brought the batch in, not its receipt date, because a transferred batch keeps the older one.
 - **Transfers preserve FIFO age.** A transfer re-opens the consumed batch slices at the destination with their original `unit_cost` and `received_at`, so stock that moves between warehouses keeps its place in the FIFO queue and its value is unchanged.
 - **Permissions as data, checks as Gates.** Roles and their grants live in the database (`roles`, `permissions`, `permission_role`, `role_user`), so they can change without a deploy, while each permission name is a Laravel Gate ability declared next to its route. Wildcard grants keep roles short and make new permissions under an existing prefix work without touching the roles.
 - **The API is the security boundary.** The dashboard reads the user's effective permissions to hide what they cannot do, but every route checks its permission on the server.

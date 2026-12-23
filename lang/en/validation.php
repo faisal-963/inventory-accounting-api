@@ -181,8 +181,8 @@ return [
     */
 
     'custom' => [
-        'attribute-name' => [
-            'rule-name' => 'custom-message',
+        'occurred_at' => [
+            'before_or_equal' => 'The date cannot be in the future.',
         ],
     ],
 

@@ -64,6 +64,12 @@ return [
     'unique' => ':attribute مستخدم من قبل.',
     'url' => 'يجب أن يكون :attribute رابطاً صحيحاً.',
 
+    'custom' => [
+        'occurred_at' => [
+            'before_or_equal' => 'لا يمكن أن يكون التاريخ في المستقبل.',
+        ],
+    ],
+
     // The sentences above are masculine, so feminine names (الكمية، كلمة المرور) are introduced with "حقل".
     'attributes' => [
         'sku' => 'رمز المنتج',

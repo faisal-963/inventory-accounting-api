@@ -124,6 +124,9 @@ onMounted(async () => {
     productField.value?.focus();
 });
 
+/** The user's own calendar day, "2026-12-22" (toISOString would give the day in UTC). */
+const today = () => new Date().toLocaleDateString('en-CA');
+
 // ---- Saving ----
 function payload() {
     const data = { sku: form.sku, warehouse: form.warehouse, quantity: Number(form.quantity) };
@@ -233,7 +236,7 @@ async function submit() {
                     </FormField>
 
                     <FormField :label="t('field.date')" name="occurred_at" :errors="errors" :hint="t('movements.dateHint')" optional>
-                        <input v-model="form.occurred_at" type="date" class="input" />
+                        <input v-model="form.occurred_at" type="date" :max="today()" class="input" />
                     </FormField>
 
                     <FormField :label="t('field.reference')" name="reference" :errors="errors" optional>

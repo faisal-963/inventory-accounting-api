@@ -11,6 +11,7 @@ use App\Models\StockMovement;
 use App\Models\Supplier;
 use App\Models\Warehouse;
 use App\Services\Accounting\JournalPoster;
+use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -68,7 +69,7 @@ class InventoryService
 
         return DB::transaction(function () use ($product, $warehouse, $quantity, $reference, $occurredAt, $userId) {
             $movement = $this->createMovement(MovementType::Issue, $product, $warehouse, $quantity, $reference, $occurredAt, $userId);
-            $allocations = $this->consumeFifo($movement, $product, $warehouse, $quantity);
+            $allocations = $this->consumeFifo($movement, $product, $warehouse, $quantity, $occurredAt);
             $movement->update(['total_cost' => $this->costOf($allocations)]);
 
             $this->post($movement, "Stock issue {$product->sku}", 'cost_of_goods_sold', 'inventory');
@@ -100,7 +101,7 @@ class InventoryService
 
         return DB::transaction(function () use ($product, $from, $to, $quantity, $reference, $occurredAt, $userId) {
             $movement = $this->createMovement(MovementType::Transfer, $product, $from, $quantity, $reference, $occurredAt, $userId, $to);
-            $allocations = $this->consumeFifo($movement, $product, $from, $quantity);
+            $allocations = $this->consumeFifo($movement, $product, $from, $quantity, $occurredAt);
 
             foreach ($allocations as $allocation) {
                 $this->openBatch($movement, $to, $allocation->quantity, $allocation->unit_cost, $allocation->batch->received_at);
@@ -142,7 +143,7 @@ class InventoryService
                 $movement->update(['total_cost' => $delta * $unitCost]);
                 $this->post($movement, "Stock count gain {$product->sku}", 'inventory', 'inventory_gain');
             } else {
-                $allocations = $this->consumeFifo($movement, $product, $warehouse, -$delta);
+                $allocations = $this->consumeFifo($movement, $product, $warehouse, -$delta, $occurredAt);
                 $movement->update(['total_cost' => $this->costOf($allocations)]);
                 $this->post($movement, "Stock count loss {$product->sku}", 'inventory_shrinkage', 'inventory');
             }
@@ -155,19 +156,34 @@ class InventoryService
      * Takes $quantity from the oldest open batches. Rows are locked for update so
      * two concurrent issues cannot consume the same units (on MySQL/PostgreSQL).
      *
+     * A movement with a date of its own can only take what was in the warehouse by the end of that day;
+     * otherwise the books would show stock leaving before it arrived. The date of the movement that
+     * brought the batch in decides, not received_at: a transferred batch keeps its original receipt date.
+     *
      * @return Collection<int, BatchAllocation>
      */
-    private function consumeFifo(StockMovement $movement, Product $product, Warehouse $warehouse, int $quantity): Collection
+    private function consumeFifo(StockMovement $movement, Product $product, Warehouse $warehouse, int $quantity, ?DateTimeInterface $occurredAt): Collection
     {
         $batches = StockBatch::query()
             ->fifo($product->id, $warehouse->id)
+            ->with('movement')
             ->lockForUpdate()
             ->get();
+
+        $onHand = (int) $batches->sum('quantity_remaining');
+
+        if ($occurredAt !== null) {
+            $endOfDay = CarbonImmutable::instance($occurredAt)->endOfDay();
+            $batches = $batches->filter(fn (StockBatch $batch) => $batch->movement->occurred_at <= $endOfDay);
+        }
 
         $available = (int) $batches->sum('quantity_remaining');
 
         if ($available < $quantity) {
-            throw new InsufficientStockException($product->sku, $warehouse->code, $quantity, $available);
+            // Name the date only when it is the reason: there is enough stock, but it arrived later.
+            $date = $onHand >= $quantity ? $occurredAt : null;
+
+            throw new InsufficientStockException($product->sku, $warehouse->code, $quantity, $available, $date);
         }
 
         $allocations = collect();

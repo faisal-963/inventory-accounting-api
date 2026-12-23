@@ -42,4 +42,10 @@ class StockBatch extends Model
     {
         return $this->belongsTo(Warehouse::class);
     }
+
+    /** The movement that brought this batch into its warehouse. */
+    public function movement(): BelongsTo
+    {
+        return $this->belongsTo(StockMovement::class, 'stock_movement_id');
+    }
 }

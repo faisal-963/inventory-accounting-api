@@ -12,6 +12,7 @@ return [
 
     'stock' => [
         'insufficient' => 'Insufficient stock for :sku in warehouse :warehouse: requested :requested, available :available.',
+        'insufficient_on_date' => 'Insufficient stock for :sku in warehouse :warehouse on :date: requested :requested, available :available. The rest arrived later, so choose a later date.',
         'product_unavailable' => 'The selected product does not exist or is inactive.',
         'warehouse_unavailable' => 'The selected warehouse does not exist or is inactive.',
         'destination_unavailable' => 'The destination warehouse does not exist or is inactive.',

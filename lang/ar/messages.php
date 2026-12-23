@@ -11,6 +11,7 @@ return [
 
     'stock' => [
         'insufficient' => 'رصيد :sku في المخزن :warehouse لا يكفي: المطلوب :requested، والمتوفر :available.',
+        'insufficient_on_date' => 'المتاح من :sku في المخزن :warehouse بتاريخ :date هو :available، والمطلوب :requested. وصلت بقية الكمية بعد هذا التاريخ، فاختر تاريخاً لاحقاً.',
         'product_unavailable' => 'المنتج المختار غير موجود أو غير نشط.',
         'warehouse_unavailable' => 'المخزن المختار غير موجود أو غير نشط.',
         'destination_unavailable' => 'مخزن الوجهة غير موجود أو غير نشط.',

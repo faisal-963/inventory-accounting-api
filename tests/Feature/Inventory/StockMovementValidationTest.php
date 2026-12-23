@@ -32,6 +32,8 @@ class StockMovementValidationTest extends InventoryApiTestCase
             'receipt: negative unit cost' => ['receipts', ['unit_cost' => '-5.00'], 'unit_cost'],
             'receipt: missing unit cost' => ['receipts', ['unit_cost' => null], 'unit_cost'],
             'receipt: invalid date' => ['receipts', ['occurred_at' => 'not-a-date'], 'occurred_at'],
+            'receipt: date in the future' => ['receipts', ['occurred_at' => '2999-01-01'], 'occurred_at'],
+            'issue: date in the future' => ['issues', ['occurred_at' => '2999-01-01'], 'occurred_at'],
             'issue: unknown sku' => ['issues', ['sku' => 'NO-SUCH-SKU'], 'sku'],
             'issue: unknown warehouse' => ['issues', ['warehouse' => 'NOWHERE'], 'warehouse'],
             'issue: quantity 0' => ['issues', ['quantity' => 0], 'quantity'],

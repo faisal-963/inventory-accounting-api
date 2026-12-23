@@ -19,7 +19,8 @@ abstract class StockRequest extends FormRequest
             'sku' => ['required', 'string', 'exists:products,sku'],
             'warehouse' => ['required', 'string', 'exists:warehouses,code'],
             'reference' => ['nullable', 'string', 'max:100'],
-            'occurred_at' => ['nullable', 'date'],
+            // Not in the future. The 14 hours: in the time zones furthest ahead of UTC the next day has already begun.
+            'occurred_at' => ['nullable', 'date', 'before_or_equal:'.now()->addHours(14)->toDateTimeString()],
         ];
     }
 
