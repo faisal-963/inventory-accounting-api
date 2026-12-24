@@ -208,6 +208,10 @@ return [
         'parent_code' => 'parent account',
         'device_name' => 'device name',
         'roles.*' => 'role',
+        'lines' => 'list of products',
+        'lines.*.sku' => 'product',
+        'lines.*.quantity' => 'quantity',
+        'lines.*.unit_cost' => 'unit cost',
     ],
 
 ];

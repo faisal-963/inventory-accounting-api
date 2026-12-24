@@ -36,6 +36,11 @@ return [
 
     'supplier' => [
         'has_receipts' => 'لا يمكن حذف المورّد :code لأن له عمليات استلام مسجلة.',
+        'has_orders' => 'لا يمكن حذف المورّد :code لأن له أوامر شراء.',
+    ],
+
+    'purchase' => [
+        'not_open' => 'أمر الشراء :number لم يعد مفتوحاً.',
     ],
 
     'account' => [

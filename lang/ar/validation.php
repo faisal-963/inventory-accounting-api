@@ -96,5 +96,9 @@ return [
         'device_name' => 'اسم الجهاز',
         'roles' => 'حقل الأدوار',
         'roles.*' => 'الدور',
+        'lines' => 'حقل المنتجات',
+        'lines.*.sku' => 'المنتج',
+        'lines.*.quantity' => 'حقل الكمية',
+        'lines.*.unit_cost' => 'حقل تكلفة الوحدة',
     ],
 ];

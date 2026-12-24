@@ -17,6 +17,12 @@ Built by **Faisal Al-Atasi**, a software engineer who builds ERP and business sy
 | ![Products](docs/screenshots/products.jpg) | ![Chart of accounts](docs/screenshots/chart-of-accounts.jpg) |
 | **Arabic, right to left** | **Sign in with any role** |
 | ![Dashboard in Arabic](docs/screenshots/dashboard-ar.jpg) | ![Sign in](docs/screenshots/login.jpg) |
+| **What to buy, how much and from whom** | **An order, filled in from that report** |
+| ![What to buy](docs/screenshots/buying.jpg) | ![New purchase order](docs/screenshots/purchase-form.jpg) |
+| **ABC analysis** | **How old the stock is** |
+| ![ABC analysis](docs/screenshots/abc.jpg) | ![Stock age](docs/screenshots/ageing.jpg) |
+| **The goods have arrived: one press books them in** | **Counting a whole warehouse** |
+| ![Purchase order](docs/screenshots/purchase-order.jpg) | ![Stock count](docs/screenshots/stock-count.jpg) |
 
 ---
 
@@ -43,6 +49,10 @@ Built by **Faisal Al-Atasi**, a software engineer who builds ERP and business sy
 - **Full master-data management:** products, categories, warehouses, suppliers and the chart of accounts, with search and filters, and deletes refused (`409`) when they would break history.
 - **Low-stock alerts** from a reorder level per product, and **suppliers** on receipts with totals received.
 - **Stock count of a whole warehouse** on one page: type what is on the shelf, and only the differences are booked. It is refused (`409`) when the stock moved while people were counting.
+- **Purchase orders.** When the goods arrive, one press books every line as a receipt at the agreed price, all of them or none.
+- **What to buy:** works out from the last 90 days when each product runs out, how much to order and from which supplier, and opens the order already filled in.
+- **ABC analysis** (the few products behind most of the value) and **stock age** (money that stands still on the shelf).
+- **Stock value by month**, with what came in and what went out.
 - **Stock card** per product: every movement with the balance after it.
 - **CSV export** of the reports, ready for Excel in both languages.
 - **Automatic double-entry journal entries** for every movement that changes inventory value, posted atomically with the stock change.
@@ -98,6 +108,10 @@ erDiagram
     }
     categories |o--o{ products : "groups"
     suppliers |o--o{ stock_movements : "supplied"
+    suppliers ||--o{ purchase_orders : "receives"
+    warehouses ||--o{ purchase_orders : "delivered to"
+    purchase_orders ||--|{ purchase_order_lines : "has"
+    products ||--o{ purchase_order_lines : "ordered as"
     products {
         bigint id PK
         string sku UK
@@ -215,9 +229,9 @@ Route::post('/stock/issues', [StockMovementController::class, 'issue'])->can(Per
 | Role | Grants | In practice |
 |---|---|---|
 | `admin` | `*` | Everything, including user and role administration |
-| `storekeeper` | `products.*`, `warehouses.view`, `suppliers.view`, `stock.view`, `stock.receive`, `stock.issue`, `stock.transfer` | Maintains products and moves stock; no adjustments, journal or reports |
-| `accountant` | `products.view`, `warehouses.view`, `suppliers.*`, `accounts.*`, `stock.view`, `stock.adjust`, `journal.view`, `reports.*` | Suppliers, chart of accounts, count adjustments, the ledger and reports; cannot receive or issue |
-| `viewer` | `products.view`, `warehouses.view`, `suppliers.view`, `accounts.view`, `stock.view`, `reports.view` | Read only |
+| `storekeeper` | `products.*`, `warehouses.view`, `suppliers.view`, `purchases.view`, `stock.view`, `stock.receive`, `stock.issue`, `stock.transfer` | Maintains products and moves stock; no adjustments, journal or reports |
+| `accountant` | `products.view`, `warehouses.view`, `suppliers.*`, `purchases.*`, `accounts.*`, `stock.view`, `stock.adjust`, `journal.view`, `reports.*` | Suppliers, chart of accounts, count adjustments, the ledger and reports; cannot receive or issue |
+| `viewer` | `products.view`, `warehouses.view`, `suppliers.view`, `purchases.view`, `accounts.view`, `stock.view`, `reports.view` | Read only |
 
 Admins manage users through `/api/users` (create with roles, change roles, deactivate). Deactivating a user revokes all their tokens, and an admin cannot deactivate themselves or remove their own admin role. The full role × endpoint matrix is covered by `tests/Feature/AuthorizationTest.php`.
 
@@ -255,6 +269,13 @@ All endpoints are under `/api`, accept and return JSON, and (except `login`) req
 | GET | `/api/journal-entries/{id}` | One journal entry. |
 | GET | `/api/reports/inventory-valuation` | Quantity and value per product and warehouse from open batches, plus `total_value`. Optional `?warehouse=MAIN`. |
 | GET | `/api/reports/trial-balance` | Debit, credit and normal-side balance per account, totals and a `balanced` flag. |
+| GET, POST | `/api/purchase-orders` | List (paginated, `?status=open\|received\|cancelled`) or create: `supplier`, `warehouse`, `lines[]` of `sku`, `quantity`, `unit_cost`, optional `notes`. |
+| POST | `/api/purchase-orders/{id}/receive` | The goods arrived: books every line as a receipt. Refused (`409`) if the order is not open. |
+| POST | `/api/purchase-orders/{id}/cancel` | Cancel an open order. |
+| GET | `/api/reports/buying-needs` | What runs out soon, the suggested quantity, the last supplier and price. Optional `?supplier=SUP-001`. |
+| GET | `/api/reports/abc` | Products of the last year by the value that went out, in classes A, B and C. |
+| GET | `/api/reports/stock-ageing` | Value of the open batches by how long they have been there. |
+| GET | `/api/reports/value-by-month` | Stock value at the end of each of the last six months, with what came in and went out. |
 | GET | `/api/reports/low-stock` | Active products at or below their reorder level. |
 | GET | `/api/users` | Users with their roles (`users.manage`). |
 | POST | `/api/users` | Create a user: `name`, `email`, `password` (8+ characters, letters and numbers), `roles[]`. |
@@ -324,7 +345,8 @@ A Vue.js single-page app (Composition API, Vue Router, Tailwind CSS, built with 
 - **Products, categories, warehouses, suppliers and chart of accounts:** list, create, edit and delete, with the reason shown when a delete is refused.
 - **Product details:** open batches drawn as one bar cut in the order FIFO will consume them, with the next batch out marked.
 - **Stock movements:** receipts, issues, transfers and adjustments in one form that shows how much the chosen warehouse holds before you submit. After saving, it shows the batches consumed (with unit costs) and the journal entry that was posted. Validation and insufficient-stock errors appear next to the field.
-- **Journal entries**, **Reports** (valuation and trial balance), and **Users & roles** for admins.
+- **Purchase orders**, from the buying report or by hand.
+- **Journal entries**, **Reports** (stock value, what to buy, ABC, stock age and trial balance), and **Users & roles** for admins.
 
 Source: `resources/js/` (`pages/`, `components/`, `api.js` for the fetch wrapper, `auth.js` for the token and permissions, `router.js` for the route guards, `messages/` for the texts in both languages, `labels.js` for turning codes into words). `kit/` and `resources/css/kit.css` are the shell, colours and translation helper shared with my other projects. `npm run check:i18n` fails when a text is missing in one of the languages; CI runs it.
 
@@ -394,7 +416,7 @@ docker compose exec -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: app php arti
 
 ## Roadmap
 
-- Purchase and sales documents (purchase orders, goods received notes, invoices) that generate stock movements, with Accounts Payable and revenue postings per supplier and customer.
+- Partial deliveries of a purchase order, supplier invoices, and sales documents with revenue postings per customer.
 - Returns that restore stock at the original batch cost, using `batch_allocations` to find it.
 - Multi-company (multi-tenant) support, with roles scoped per company.
 - An audit log of who changed which user's roles.
@@ -402,12 +424,15 @@ docker compose exec -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: app php arti
 
 ## Project layout
 
+The map of the code, feature by feature, is in [docs/architecture.md](docs/architecture.md).
+
 | Path | Purpose |
 |---|---|
 | `app/Services/Inventory/InventoryService.php` | Receipts, issues, transfers, adjustments; FIFO consumption and postings |
 | `app/Services/Inventory/StockCard.php`, `StockCountService.php` | The stock card of a product; counting a whole warehouse |
 | `app/Services/Accounting/JournalPoster.php` | The only writer to the ledger; enforces balanced entries |
-| `app/Services/Reports/ReportService.php` | Inventory valuation and trial balance |
+| `app/Services/Purchasing/PurchaseOrderService.php` | Purchase orders, and receiving them into the stock |
+| `app/Services/Reports/` | Valuation and trial balance (`ReportService`), what to buy (`BuyingNeeds`), ABC, age and value by month (`StockAnalysis`) |
 | `app/Enums/Permission.php`, `app/Models/User.php` | Permission names; hierarchical permission checks |
 | `app/Http/Middleware/EnsureUserIsActive.php` | Locks out deactivated users and revokes their token |
 | `app/Http/Requests/` | Validation for the stock movement and user endpoints |

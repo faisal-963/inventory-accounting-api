@@ -37,6 +37,8 @@ class AuthorizationTest extends TestCase
         'create warehouse' => ['POST', '/api/warehouses'],
         'list suppliers' => ['GET', '/api/suppliers'],
         'create supplier' => ['POST', '/api/suppliers'],
+        'list purchase orders' => ['GET', '/api/purchase-orders'],
+        'create purchase order' => ['POST', '/api/purchase-orders'],
         'list accounts' => ['GET', '/api/accounts'],
         'create account' => ['POST', '/api/accounts'],
         'list movements' => ['GET', '/api/stock/movements'],
@@ -48,6 +50,10 @@ class AuthorizationTest extends TestCase
         'valuation' => ['GET', '/api/reports/inventory-valuation'],
         'trial balance' => ['GET', '/api/reports/trial-balance'],
         'low stock' => ['GET', '/api/reports/low-stock'],
+        'buying needs' => ['GET', '/api/reports/buying-needs'],
+        'abc' => ['GET', '/api/reports/abc'],
+        'stock ageing' => ['GET', '/api/reports/stock-ageing'],
+        'value by month' => ['GET', '/api/reports/value-by-month'],
         'list users' => ['GET', '/api/users'],
         'list roles' => ['GET', '/api/roles'],
     ];
@@ -57,16 +63,16 @@ class AuthorizationTest extends TestCase
         'admin' => '*',
         'storekeeper' => [
             'list categories', 'create category', 'list products', 'create product', 'list warehouses',
-            'list suppliers', 'list movements', 'receive', 'issue', 'transfer',
+            'list suppliers', 'list purchase orders', 'list movements', 'receive', 'issue', 'transfer',
         ],
         'accountant' => [
             'list categories', 'list products', 'list warehouses', 'list suppliers', 'create supplier',
             'list accounts', 'create account', 'list movements', 'adjust', 'journal', 'valuation',
-            'trial balance', 'low stock',
+            'trial balance', 'low stock', 'list purchase orders', 'create purchase order', 'buying needs', 'abc', 'stock ageing', 'value by month',
         ],
         'viewer' => [
             'list categories', 'list products', 'list warehouses', 'list suppliers', 'list accounts',
-            'list movements', 'valuation', 'trial balance', 'low stock',
+            'list movements', 'valuation', 'trial balance', 'low stock', 'list purchase orders', 'buying needs', 'abc', 'stock ageing', 'value by month',
         ],
     ];
 
@@ -129,7 +135,7 @@ class AuthorizationTest extends TestCase
             ->assertJsonPath('data.roles.0.name', 'storekeeper')
             ->assertJsonPath('data.permissions', [
                 'products.view', 'products.manage', 'warehouses.view', 'suppliers.view',
-                'stock.view', 'stock.receive', 'stock.issue', 'stock.transfer',
+                'purchases.view', 'stock.view', 'stock.receive', 'stock.issue', 'stock.transfer',
             ]);
     }
 

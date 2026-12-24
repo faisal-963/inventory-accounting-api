@@ -15,6 +15,8 @@ enum Permission: string
     case WarehousesManage = 'warehouses.manage';
     case SuppliersView = 'suppliers.view';
     case SuppliersManage = 'suppliers.manage';
+    case PurchasesView = 'purchases.view';
+    case PurchasesManage = 'purchases.manage';
     case StockView = 'stock.view';
     case StockReceive = 'stock.receive';
     case StockIssue = 'stock.issue';

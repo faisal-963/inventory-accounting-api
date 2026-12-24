@@ -4,14 +4,14 @@ All endpoints are under `/api`, need a Sanctum token and the permission shown. L
 
 ## Permissions (App\Enums\Permission)
 
-New: `suppliers.view`, `suppliers.manage`, `accounts.view`, `accounts.manage`. Categories use `products.view` / `products.manage`.
+Categories use `products.view` / `products.manage`.
 
 | Role | Grants |
 |---|---|
 | admin | `*` |
-| storekeeper | `products.*`, `warehouses.view`, `suppliers.view`, `stock.view`, `stock.receive`, `stock.issue`, `stock.transfer` |
-| accountant | `products.view`, `warehouses.view`, `suppliers.*`, `accounts.*`, `stock.view`, `stock.adjust`, `journal.view`, `reports.*` |
-| viewer | `products.view`, `warehouses.view`, `suppliers.view`, `accounts.view`, `stock.view`, `reports.view` |
+| storekeeper | `products.*`, `warehouses.view`, `suppliers.view`, `purchases.view`, `stock.view`, `stock.receive`, `stock.issue`, `stock.transfer` |
+| accountant | `products.view`, `warehouses.view`, `suppliers.*`, `purchases.*`, `accounts.*`, `stock.view`, `stock.adjust`, `journal.view`, `reports.*` |
+| viewer | `products.view`, `warehouses.view`, `suppliers.view`, `purchases.view`, `accounts.view`, `stock.view`, `reports.view` |
 
 ## Categories — view: products.view, write: products.manage
 
@@ -67,6 +67,22 @@ Receipts and transfers **into** an inactive warehouse are rejected with 422.
 - `DELETE /accounts/{code}` → 204; **409** if it has journal lines, has child accounts, or is a system posting account (config/accounting.php).
 
 `Account = { id, code, name, type, parent_code, debit, credit, balance, is_system, has_entries, children_count }` (money as strings; balance on the normal side)
+
+## Purchase orders — view: purchases.view, write: purchases.manage, receive: stock.receive
+
+- `GET /purchase-orders?status=open|received|cancelled` → paginated `{ data: PurchaseOrder[], links, meta }`
+- `POST /purchase-orders` `{ supplier, warehouse, notes?, lines: [{ sku, quantity, unit_cost }] }` → 201. Codes of an active warehouse and active products; a product appears once.
+- `POST /purchase-orders/{id}/receive` → the order. Books one receipt per line, all or none, with the order number as reference. **409** if it is not open.
+- `POST /purchase-orders/{id}/cancel` → the order. **409** if it is not open.
+
+`PurchaseOrder = { id, number, status, supplier: { code, name }, warehouse, ordered_on, received_at, notes, lines: [{ sku, name, unit, quantity, unit_cost, total }], total }`
+
+## Stock reports — reports.view
+
+- `GET /reports/buying-needs?supplier=` → `{ data: [{ sku, name, unit, on_hand, on_order, reorder_level, per_week, days_left, suggested, supplier, unit_cost }] }`, the most urgent first. `days_left` is null when nothing goes out.
+- `GET /reports/abc` → `{ data: { rows: [{ sku, name, unit, quantity, value, share, cumulative, class }], classes: [{ class, products, share }], total_value } }`, over the last year
+- `GET /reports/stock-ageing` → `{ data: { ages, rows: [{ sku, name, values, oldest_days }], totals } }`: one value per age group
+- `GET /reports/value-by-month` → `{ data: [{ month, in, out, value }] }`, six months, oldest first
 
 ## Low stock — reports.view
 

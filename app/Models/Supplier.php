@@ -19,4 +19,9 @@ class Supplier extends Model
     {
         return $this->hasMany(StockMovement::class);
     }
+
+    public function purchaseOrders(): HasMany
+    {
+        return $this->hasMany(PurchaseOrder::class);
+    }
 }

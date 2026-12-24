@@ -10,6 +10,7 @@ use App\Models\Supplier;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\Inventory\InventoryService;
+use App\Services\Purchasing\PurchaseOrderService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -31,16 +32,16 @@ class DemoMovementsSeeder extends Seeder
         'SSH-6000-WH' => ['Sash profile 6m, white', 'bar', 'Profiles', 25, 1280, 'SUP-001'],
         'MUL-6000-WH' => ['Mullion profile 6m, white', 'bar', 'Profiles', 60, 1590, 'SUP-001'],
         'GLS-4MM' => ['Clear glass 4mm', 'm2', 'Glass', 10, 900, 'SUP-002'],
-        'GLS-6MM' => ['Clear glass 6mm', 'm2', 'Glass', 40, 1350, 'SUP-002'],
+        'GLS-6MM' => ['Clear glass 6mm', 'm2', 'Glass', 170, 1350, 'SUP-002'],
         'GLS-FROST' => ['Frosted glass 4mm', 'm2', 'Glass', 10, 1180, 'SUP-002'],
-        'HNG-STD' => ['Standard hinge', 'pcs', 'Hardware', 25, 210, 'SUP-003'],
+        'HNG-STD' => ['Standard hinge', 'pcs', 'Hardware', 90, 210, 'SUP-003'],
         'HND-WH' => ['Window handle, white', 'pcs', 'Hardware', 20, 340, 'SUP-003'],
         'LCK-MULTI' => ['Multipoint lock', 'pcs', 'Hardware', 120, 1160, 'SUP-003'],
         'SCR-4X40' => ['Screw 4 x 40', 'pcs', 'Fixings', 30, 5, 'SUP-003'],
         'SIL-CLR' => ['Clear silicone 300 ml', 'pcs', 'Fixings', 15, 260, 'SUP-003'],
     ];
 
-    public function __construct(private readonly InventoryService $inventory)
+    public function __construct(private readonly InventoryService $inventory, private readonly PurchaseOrderService $orders)
     {
     }
 
@@ -75,6 +76,25 @@ class DemoMovementsSeeder extends Seeder
         }
 
         $this->prepareTheTip('PRF-6000-WH', $main, $userId);
+        $this->orderFromSuppliers($main);
+    }
+
+    /** One order in every state. */
+    private function orderFromSuppliers(Warehouse $main): void
+    {
+        $buyerId = User::where('email', 'accountant@example.com')->value('id');
+        $order = function (string $supplier, array $quantities, ?string $notes = null) use ($main, $buyerId) {
+            $lines = [];
+            foreach ($quantities as $sku => $quantity) {
+                $lines[] = ['product_id' => Product::where('sku', $sku)->value('id'), 'quantity' => $quantity, 'unit_cost' => self::PRODUCTS[$sku][4]];
+            }
+
+            return $this->orders->create(Supplier::where('code', $supplier)->firstOrFail(), $main, $lines, $notes, $buyerId);
+        };
+
+        $this->orders->receive($order('SUP-003', ['SIL-CLR' => 40, 'SCR-4X40' => 60]), $buyerId);
+        $this->orders->cancel($order('SUP-002', ['GLS-FROST' => 80], 'Too expensive, asked for a new price'));
+        $order('SUP-003', ['LCK-MULTI' => 60, 'HND-WH' => 50], 'Deliver in the morning');
     }
 
     /** Sells every week, buys when little is left, and now and then moves some stock to the workshop. */

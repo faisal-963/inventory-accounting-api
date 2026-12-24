@@ -28,7 +28,13 @@ const areas = [
             { to: '/categories', name: 'categories', permission: 'products.view' },
         ],
     },
-    { key: 'purchasing', links: [{ to: '/suppliers', name: 'suppliers', permission: 'suppliers.view' }] },
+    {
+        key: 'purchasing',
+        links: [
+            { to: '/purchases', name: 'purchases', permission: 'purchases.view' },
+            { to: '/suppliers', name: 'suppliers', permission: 'suppliers.view' },
+        ],
+    },
     {
         key: 'accounting',
         links: [

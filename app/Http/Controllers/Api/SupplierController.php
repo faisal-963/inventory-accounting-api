@@ -57,6 +57,10 @@ class SupplierController extends Controller
             throw new ConflictException(__('messages.supplier.has_receipts', ['code' => $supplier->code]));
         }
 
+        if ($supplier->purchaseOrders()->exists()) {
+            throw new ConflictException(__('messages.supplier.has_orders', ['code' => $supplier->code]));
+        }
+
         $supplier->delete();
 
         return response()->noContent();

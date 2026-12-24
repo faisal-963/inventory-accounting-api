@@ -37,6 +37,11 @@ return [
 
     'supplier' => [
         'has_receipts' => 'Supplier :code has receipts and cannot be deleted.',
+        'has_orders' => 'Supplier :code has purchase orders and cannot be deleted.',
+    ],
+
+    'purchase' => [
+        'not_open' => 'Purchase order :number is not open any more.',
     ],
 
     'account' => [

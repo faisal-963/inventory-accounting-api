@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\JournalEntryController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\StockCountController;
 use App\Http\Controllers\Api\StockMovementController;
@@ -48,6 +49,14 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])->can(P::SuppliersManage->value);
     Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy'])->can(P::SuppliersManage->value);
 
+    // An order is made by whoever manages purchases; the goods are received by whoever may receive stock.
+    Route::prefix('purchase-orders')->controller(PurchaseOrderController::class)->group(function () {
+        Route::get('/', 'index')->can(P::PurchasesView->value);
+        Route::post('/', 'store')->can(P::PurchasesManage->value);
+        Route::post('/{order}/receive', 'receive')->can(P::StockReceive->value);
+        Route::post('/{order}/cancel', 'cancel')->can(P::PurchasesManage->value);
+    });
+
     Route::get('/accounts', [AccountController::class, 'index'])->can(P::AccountsView->value);
     Route::post('/accounts', [AccountController::class, 'store'])->can(P::AccountsManage->value);
     Route::put('/accounts/{account:code}', [AccountController::class, 'update'])->can(P::AccountsManage->value);
@@ -73,6 +82,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/reports/inventory-valuation', [ReportController::class, 'valuation'])->can(P::ReportsView->value);
     Route::get('/reports/trial-balance', [ReportController::class, 'trialBalance'])->can(P::ReportsView->value);
     Route::get('/reports/low-stock', [ReportController::class, 'lowStock'])->can(P::ReportsView->value);
+    Route::get('/reports/buying-needs', [ReportController::class, 'buyingNeeds'])->can(P::ReportsView->value);
+    Route::get('/reports/abc', [ReportController::class, 'abc'])->can(P::ReportsView->value);
+    Route::get('/reports/stock-ageing', [ReportController::class, 'ageing'])->can(P::ReportsView->value);
+    Route::get('/reports/value-by-month', [ReportController::class, 'valueByMonth'])->can(P::ReportsView->value);
 
     Route::middleware('can:'.P::UsersManage->value)->group(function () {
         Route::get('/users', [UserController::class, 'index']);

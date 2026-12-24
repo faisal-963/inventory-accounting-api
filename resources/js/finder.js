@@ -12,6 +12,7 @@ const actions = [
     { key: 'movements.kinds.adjustments.record', permission: 'stock.adjust', to: { name: 'movements', query: { record: 'adjustments' } } },
     { key: 'dashboard.seeLow', permission: 'products.view', to: { name: 'products', query: { low_stock: 1 } } },
     { key: 'products.new', permission: 'products.manage', to: { name: 'products', query: { new: 1 } } },
+    { key: 'purchases.new', permission: 'purchases.manage', to: { name: 'purchases', query: { new: 1 } } },
     { key: 'suppliers.new', permission: 'suppliers.manage', to: { name: 'suppliers', query: { new: 1 } } },
     { key: 'warehouses.new', permission: 'warehouses.manage', to: { name: 'warehouses', query: { new: 1 } } },
     { key: 'categories.new', permission: 'products.manage', to: { name: 'categories', query: { new: 1 } } },

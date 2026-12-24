@@ -11,6 +11,7 @@ import AccountsPage from './pages/AccountsPage.vue';
 import MovementsPage from './pages/MovementsPage.vue';
 import StockCountPage from './pages/StockCountPage.vue';
 import JournalPage from './pages/JournalPage.vue';
+import PurchasesPage from './pages/PurchasesPage.vue';
 import ReportsPage from './pages/ReportsPage.vue';
 import UsersPage from './pages/UsersPage.vue';
 import ForbiddenPage from './pages/ForbiddenPage.vue';
@@ -24,6 +25,7 @@ const router = createRouter({
         { path: '/categories', name: 'categories', component: CategoriesPage, meta: { permission: 'products.view' } },
         { path: '/warehouses', name: 'warehouses', component: WarehousesPage, meta: { permission: 'warehouses.view' } },
         { path: '/suppliers', name: 'suppliers', component: SuppliersPage, meta: { permission: 'suppliers.view' } },
+        { path: '/purchases', name: 'purchases', component: PurchasesPage, meta: { permission: 'purchases.view' } },
         { path: '/accounts', name: 'accounts', component: AccountsPage, meta: { permission: 'accounts.view' } },
         { path: '/movements', name: 'movements', component: MovementsPage, meta: { permission: 'stock.view' } },
         { path: '/count', name: 'count', component: StockCountPage, meta: { permission: 'stock.adjust' } },
