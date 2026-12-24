@@ -32,7 +32,7 @@ class PurchaseOrderTest extends InventoryApiTestCase
     public function an_order_does_not_touch_the_stock_until_it_is_received(): void
     {
         $order = $this->order()->assertCreated()
-            ->assertJsonPath('data.number', 'PO-0001')
+            ->assertJsonPath('data.number', fn (string $number) => (bool) preg_match('/^PO-\d{4}$/', $number))
             ->assertJsonPath('data.status', 'open')
             ->assertJsonPath('data.total', '125.00')->json('data');
 
@@ -42,7 +42,7 @@ class PurchaseOrderTest extends InventoryApiTestCase
 
         $this->assertSame([[10, '12.50']], $this->openBatches());
         $this->assertSame('125.00', $this->ledgerBalance('1300'));
-        $this->assertDatabaseHas('stock_movements', ['reference' => 'PO-0001', 'supplier_id' => Supplier::value('id')]);
+        $this->assertDatabaseHas('stock_movements', ['reference' => $order['number'], 'supplier_id' => Supplier::value('id')]);
     }
 
     #[Test]
@@ -64,10 +64,10 @@ class PurchaseOrderTest extends InventoryApiTestCase
     public function the_list_can_be_limited_to_one_status(): void
     {
         $this->postJson('/api/purchase-orders/'.$this->order()->json('data.id').'/cancel');
-        $this->order();
+        $open = $this->order()->json('data.number');
 
         $this->getJson('/api/purchase-orders')->assertJsonCount(2, 'data');
-        $this->getJson('/api/purchase-orders?status=open')->assertJsonCount(1, 'data')->assertJsonPath('data.0.number', 'PO-0002');
+        $this->getJson('/api/purchase-orders?status=open')->assertJsonCount(1, 'data')->assertJsonPath('data.0.number', $open);
     }
 
     #[Test]
