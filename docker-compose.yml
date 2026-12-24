@@ -34,7 +34,8 @@ services:
         if [ "$$(php artisan tinker --execute='echo \App\Models\User::count();')" = "0" ]; then
           php artisan db:seed --force
         fi
-        exec php artisan serve --host=0.0.0.0 --port=8000
+        # Without --no-reload, "serve" hides the DB_* variables above from the app and it falls back to .env (SQLite).
+        exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload
 
   mysql:
     image: mysql:8.4
