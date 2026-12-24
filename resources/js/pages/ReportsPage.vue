@@ -7,7 +7,9 @@ import Badge from '../components/Badge.vue';
 import Card from '../components/Card.vue';
 import EmptyState from '../components/EmptyState.vue';
 import PageHeader from '../components/PageHeader.vue';
+import { downloadCsv } from '../csv';
 import { money, number, t } from '../kit/i18n';
+import { accountName } from '../labels';
 import PieceBar from '../kit/PieceBar.vue';
 
 const warehouses = ref([]);
@@ -42,6 +44,22 @@ watch(warehouse, () => loadValuation().catch((e) => (loadError.value = e.message
 
 const total = computed(() => Number(valuation.value?.total_value ?? 0));
 const share = (row) => (total.value ? (Number(row.value) / total.value) * 100 : 0);
+
+function exportValuation() {
+    downloadCsv(
+        t('reports.valuation'),
+        [t('field.sku'), t('field.product'), t('field.warehouse'), t('field.quantity'), t('field.value')],
+        valuation.value.rows.map((row) => [row.sku, row.name, row.warehouse, row.quantity, row.value]),
+    );
+}
+
+function exportTrialBalance() {
+    downloadCsv(
+        t('reports.trialBalance'),
+        [t('field.code'), t('field.account'), t('field.type'), t('field.debit'), t('field.credit'), t('field.balance')],
+        trialBalance.value.rows.map((row) => [row.account, accountName(row.account, row.name), t(`accounts.types.${row.type}`), row.debit, row.credit, row.balance]),
+    );
+}
 </script>
 
 <template>
@@ -54,10 +72,13 @@ const share = (row) => (total.value ? (Number(row.value) / total.value) * 100 : 
     <div v-else class="grid items-start gap-4 2xl:grid-cols-2">
         <Card :title="t('reports.valuation')">
             <template #action>
-                <select v-model="warehouse" class="input w-auto! py-1!" :aria-label="t('field.warehouse')">
-                    <option value="">{{ t('reports.allWarehouses') }}</option>
-                    <option v-for="option in warehouses" :key="option.code" :value="option.code">{{ option.code }} · {{ option.name }}</option>
-                </select>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select v-model="warehouse" class="input w-auto! py-1!" :aria-label="t('field.warehouse')">
+                        <option value="">{{ t('reports.allWarehouses') }}</option>
+                        <option v-for="option in warehouses" :key="option.code" :value="option.code">{{ option.code }} · {{ option.name }}</option>
+                    </select>
+                    <button v-if="valuation?.rows.length" type="button" class="btn-secondary py-1!" @click="exportValuation">{{ t('common.export') }}</button>
+                </div>
             </template>
             <EmptyState v-if="valuation && !valuation.rows.length" :title="t('reports.noStock')" />
             <table v-else class="data-table">
@@ -97,7 +118,10 @@ const share = (row) => (total.value ? (Number(row.value) / total.value) * 100 : 
 
         <Card :title="t('reports.trialBalance')">
             <template #action>
-                <Badge v-if="trialBalance?.rows.length" :tone="trialBalance.balanced ? 'good' : 'danger'">{{ trialBalance.balanced ? `✓ ${t('reports.balanced')}` : `✗ ${t('reports.unbalanced')}` }}</Badge>
+                <div v-if="trialBalance?.rows.length" class="flex flex-wrap items-center gap-2">
+                    <Badge :tone="trialBalance.balanced ? 'good' : 'danger'">{{ trialBalance.balanced ? `✓ ${t('reports.balanced')}` : `✗ ${t('reports.unbalanced')}` }}</Badge>
+                    <button type="button" class="btn-secondary py-1!" @click="exportTrialBalance">{{ t('common.export') }}</button>
+                </div>
             </template>
             <EmptyState v-if="trialBalance && !trialBalance.rows.length" :title="t('reports.noEntries')" />
             <table v-else class="data-table">

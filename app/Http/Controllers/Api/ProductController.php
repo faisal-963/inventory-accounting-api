@@ -7,7 +7,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\MasterData\ProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Http\Resources\StockBatchResource;
+use App\Http\Resources\StockMovementResource;
 use App\Models\Product;
+use App\Models\Warehouse;
+use App\Services\Inventory\StockCard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -85,6 +88,23 @@ class ProductController extends Controller
             ->get();
 
         return StockBatchResource::collection($batches);
+    }
+
+    /** The latest movements of a product with the quantity left after each: ?warehouse=MAIN for one warehouse. */
+    public function card(Request $request, Product $product, StockCard $card): JsonResponse
+    {
+        $code = $this->filter($request, 'warehouse');
+        $warehouse = $code ? Warehouse::where('code', $code)->firstOrFail() : null;
+        $lines = $card->of($product, $warehouse);
+
+        return response()->json([
+            'data' => array_map(fn (array $line) => [
+                'movement' => new StockMovementResource($line['movement']),
+                'change' => $line['change'],
+                'balance' => $line['balance'],
+            ], array_slice($lines, 0, 200)),
+            'total' => count($lines),
+        ]);
     }
 
     private function reload(Product $product): Product

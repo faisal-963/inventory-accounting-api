@@ -18,6 +18,7 @@ import Modal from '../components/Modal.vue';
 import PageHeader from '../components/PageHeader.vue';
 import Pagination from '../components/Pagination.vue';
 import SearchInput from '../components/SearchInput.vue';
+import StockCard from '../components/StockCard.vue';
 import { money, number, t } from '../kit/i18n';
 import PieceBar from '../kit/PieceBar.vue';
 import PieceStats from '../kit/PieceStats.vue';
@@ -61,6 +62,10 @@ async function load() {
     }
 }
 
+async function loadWarehouses() {
+    if (auth.can('warehouses.view')) warehouses.value = (await api.get('/warehouses').catch(() => ({ data: [] }))).data.map((warehouse) => warehouse.code);
+}
+
 async function loadCategories() {
     // Only feeds the filter and the form's select; the page still works without it.
     categories.value = (await api.get('/categories').catch(() => ({ data: [] }))).data;
@@ -85,6 +90,7 @@ function clearFilters() {
 const selected = ref(null);
 const batches = ref([]);
 const batchesLoading = ref(false);
+const warehouses = ref([]); // codes, for the filter of the product card
 const sku = (value) => encodeURIComponent(value);
 
 async function loadDetails(value) {
@@ -115,6 +121,7 @@ function closeDetails() {
 
 onMounted(async () => {
     loadCategories();
+    loadWarehouses();
     await load();
     loadDetails(route.params.sku);
 });
@@ -290,6 +297,8 @@ const levelPercent = (product) => Math.min((product.quantity_on_hand / product.r
                 <p v-else-if="batchesLoading" class="text-soft">{{ t('batches.loading') }}</p>
                 <BatchBars v-else :batches="batches" />
             </section>
+
+            <StockCard v-if="auth.can('stock.view')" :sku="selected.sku" :warehouses="warehouses" />
 
             <div class="flex flex-wrap gap-2 border-t border-line pt-4">
                 <RouterLink v-if="auth.can('stock.receive') && selected.is_active" :to="{ name: 'movements', query: { record: 'receipts', sku: selected.sku } }" class="btn">{{ t('movements.kinds.receipts.action') }}</RouterLink>

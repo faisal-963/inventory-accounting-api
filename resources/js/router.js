@@ -9,6 +9,7 @@ import WarehousesPage from './pages/WarehousesPage.vue';
 import SuppliersPage from './pages/SuppliersPage.vue';
 import AccountsPage from './pages/AccountsPage.vue';
 import MovementsPage from './pages/MovementsPage.vue';
+import StockCountPage from './pages/StockCountPage.vue';
 import JournalPage from './pages/JournalPage.vue';
 import ReportsPage from './pages/ReportsPage.vue';
 import UsersPage from './pages/UsersPage.vue';
@@ -25,6 +26,7 @@ const router = createRouter({
         { path: '/suppliers', name: 'suppliers', component: SuppliersPage, meta: { permission: 'suppliers.view' } },
         { path: '/accounts', name: 'accounts', component: AccountsPage, meta: { permission: 'accounts.view' } },
         { path: '/movements', name: 'movements', component: MovementsPage, meta: { permission: 'stock.view' } },
+        { path: '/count', name: 'count', component: StockCountPage, meta: { permission: 'stock.adjust' } },
         { path: '/journal', name: 'journal', component: JournalPage, meta: { permission: 'journal.view' } },
         { path: '/reports', name: 'reports', component: ReportsPage, meta: { permission: 'reports.view' } },
         { path: '/users', name: 'users', component: UsersPage, meta: { permission: 'users.manage' } },

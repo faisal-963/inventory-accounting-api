@@ -23,6 +23,7 @@ const areas = [
             { to: '/', name: 'dashboard', permission: 'stock.view' },
             { to: '/products', name: 'products', permission: 'products.view' },
             { to: '/movements', name: 'movements', permission: 'stock.view' },
+            { to: '/count', name: 'count', permission: 'stock.adjust' },
             { to: '/warehouses', name: 'warehouses', permission: 'warehouses.view' },
             { to: '/categories', name: 'categories', permission: 'products.view' },
         ],

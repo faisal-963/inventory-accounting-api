@@ -42,7 +42,9 @@ Built by **Faisal Al-Atasi**, a software engineer who builds ERP and business sy
 - **Warehouse transfers** that carry the original unit cost *and* receipt date to the destination warehouse, so FIFO order is preserved.
 - **Full master-data management:** products, categories, warehouses, suppliers and the chart of accounts, with search and filters, and deletes refused (`409`) when they would break history.
 - **Low-stock alerts** from a reorder level per product, and **suppliers** on receipts with totals received.
-- **Stock count adjustments** in both directions (found stock and missing or damaged stock).
+- **Stock count of a whole warehouse** on one page: type what is on the shelf, and only the differences are booked. It is refused (`409`) when the stock moved while people were counting.
+- **Stock card** per product: every movement with the balance after it.
+- **CSV export** of the reports, ready for Excel in both languages.
 - **Automatic double-entry journal entries** for every movement that changes inventory value, posted atomically with the stock change.
 - **Balanced-by-construction ledger.** A single `JournalPoster` service is the only writer to the ledger and rejects any entry whose debits and credits differ.
 - **Reports:** inventory valuation per product and warehouse, and a trial balance with a `balanced` flag.
@@ -234,6 +236,7 @@ All endpoints are under `/api`, accept and return JSON, and (except `login`) req
 | POST | `/api/products` | Create: `sku`, `name`, optional `unit`, `category_id`, `reorder_level`, `is_active`. |
 | GET, PUT, DELETE | `/api/products/{sku}` | Show, update or delete. Once it has movements, it cannot be deleted and its SKU is locked. |
 | GET | `/api/products/{sku}/batches` | Open batches of a product, per warehouse, in the order FIFO will consume them. |
+| GET | `/api/products/{sku}/card` | Stock card: the latest 200 movements with the balance after each, and the `total` number of movements. |
 | GET, POST | `/api/warehouses` | List (with stock and value) or create: `code`, `name`, optional `address`, `is_active`. |
 | GET, PUT, DELETE | `/api/warehouses/{code}` | Show, update or delete, with the same rules as products. |
 | GET, POST | `/api/suppliers` | List (`?search=`, paginated, with receipt totals) or create: `code`, `name`, optional `phone`, `email`, `address`. |
@@ -246,6 +249,8 @@ All endpoints are under `/api`, accept and return JSON, and (except `login`) req
 | POST | `/api/stock/issues` | Issue stock at FIFO cost: `sku`, `warehouse`, `quantity`. |
 | POST | `/api/stock/transfers` | Move stock: `sku`, `warehouse` (source), `to_warehouse`, `quantity`. |
 | POST | `/api/stock/adjustments` | Count correction: `sku`, `warehouse`, `quantity` (signed, non-zero); `unit_cost` is required when `quantity` is positive. |
+| GET | `/api/stock/count` | Count sheet of a warehouse: every product with its quantity in the books. |
+| POST | `/api/stock/count` | Save a count. Each difference becomes an adjustment, all of them or none. |
 | GET | `/api/journal-entries` | Journal entries with their lines, newest first (paginated, 25 per page). |
 | GET | `/api/journal-entries/{id}` | One journal entry. |
 | GET | `/api/reports/inventory-valuation` | Quantity and value per product and warehouse from open batches, plus `total_value`. Optional `?warehouse=MAIN`. |
@@ -274,7 +279,7 @@ All stock movement endpoints also accept an optional `reference` (up to 100 char
 
 ### Examples
 
-The demo seeder creates one user per role, all with the password `password`: `demo@example.com` (admin), `storekeeper@example.com`, `accountant@example.com` and `viewer@example.com`; plus warehouses `MAIN` and `WS2`, and products `PRF-6000-WH`, `GLS-4MM` and `HNG-STD`. The examples use bash (Git Bash works on Windows).
+The demo seeder creates one user per role, all with the password `password`: `demo@example.com` (admin), `storekeeper@example.com`, `accountant@example.com` and `viewer@example.com`; plus warehouses `MAIN` and `WS2`, and twelve products (such as `PRF-6000-WH`, `GLS-4MM` and `HNG-STD`) with half a year of movements. `composer demo` empties the database and creates all of it again. The examples use bash (Git Bash works on Windows).
 
 **Log in**
 
@@ -400,6 +405,7 @@ docker compose exec -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: app php arti
 | Path | Purpose |
 |---|---|
 | `app/Services/Inventory/InventoryService.php` | Receipts, issues, transfers, adjustments; FIFO consumption and postings |
+| `app/Services/Inventory/StockCard.php`, `StockCountService.php` | The stock card of a product; counting a whole warehouse |
 | `app/Services/Accounting/JournalPoster.php` | The only writer to the ledger; enforces balanced entries |
 | `app/Services/Reports/ReportService.php` | Inventory valuation and trial balance |
 | `app/Enums/Permission.php`, `app/Models/User.php` | Permission names; hierarchical permission checks |

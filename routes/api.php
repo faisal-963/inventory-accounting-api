@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\JournalEntryController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\StockCountController;
 use App\Http\Controllers\Api\StockMovementController;
 use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\UserController;
@@ -33,6 +34,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::put('/products/{product:sku}', [ProductController::class, 'update'])->can(P::ProductsManage->value);
     Route::delete('/products/{product:sku}', [ProductController::class, 'destroy'])->can(P::ProductsManage->value);
     Route::get('/products/{product:sku}/batches', [ProductController::class, 'batches'])->can(P::StockView->value);
+    Route::get('/products/{product:sku}/card', [ProductController::class, 'card'])->can(P::StockView->value);
 
     Route::get('/warehouses', [WarehouseController::class, 'index'])->can(P::WarehousesView->value);
     Route::post('/warehouses', [WarehouseController::class, 'store'])->can(P::WarehousesManage->value);
@@ -60,6 +62,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('/transfers', 'transfer')->can(P::StockTransfer->value);
         Route::post('/adjustments', 'adjust')->can(P::StockAdjust->value);
     });
+
+    // Counting a whole warehouse: the sheet to fill in, then the differences booked as adjustments.
+    Route::get('/stock/count', [StockCountController::class, 'sheet'])->can(P::StockAdjust->value);
+    Route::post('/stock/count', [StockCountController::class, 'store'])->can(P::StockAdjust->value);
 
     Route::get('/journal-entries', [JournalEntryController::class, 'index'])->can(P::JournalView->value);
     Route::get('/journal-entries/{journalEntry}', [JournalEntryController::class, 'show'])->can(P::JournalView->value);
